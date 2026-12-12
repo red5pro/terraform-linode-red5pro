@@ -489,6 +489,13 @@ output "module_output" {
 > - WebRTC broadcast does not work in WEB browsers without an HTTPS (SSL) certificate.
 > - To activate HTTPS/SSL, you need to add a DNS A record for the public IP address of your Red5 Pro server or Stream Manager 2.0.
 
+## Instance metadata protection
+
+- The Stream Manager installs `red5-block-imds.service`. It adds a `DOCKER-USER` iptables rule that drops container traffic to the Linode Metadata service (`169.254.169.254:80`), so the Stream Manager containers cannot read the instance metadata. Metadata access from the host itself keeps working. `sm.service` does not start without this rule.
+- The module does not pass user data to Linode instances: secrets reach the Stream Manager over SSH. The rule is defence in depth against a container reaching the metadata service.
+- IPv6 (`fd00:a9fe:a9fe::1`) is not blocked: Docker networks on the Stream Manager have IPv6 disabled, so containers cannot reach that address.
+- Existing deployments: the rule applies only to Stream Managers created by a new deployment.
+
 ## Red5 AI Skills
 
 Use the **Red5 AI skills** to help your AI coding assistant build real-time video applications with Red5 Pro and Red5 Cloud, with guidance grounded in Red5 documentation. [Download the skill from GitHub](https://github.com/red5pro/red5pro-skills) or install it by running `npx red5pro-skills` in your terminal.
